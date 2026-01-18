@@ -108,6 +108,9 @@ class _BaseUserPageState extends State<BaseUserPage> {
     final username = TextEditingController();
     final password = TextEditingController();
     final name = TextEditingController();
+    final userid = TextEditingController();
+    final email = TextEditingController();
+    final phone = TextEditingController();
 
     showDialog(
       context: context,
@@ -131,6 +134,21 @@ class _BaseUserPageState extends State<BaseUserPage> {
               decoration: const InputDecoration(labelText: 'Password'),
               obscureText: true,
             ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: email,
+              decoration: const InputDecoration(labelText: 'Email'),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: phone,
+              decoration: const InputDecoration(labelText: 'Telepon'),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: userid,
+              decoration: const InputDecoration(labelText: 'User ID'),
+            ),
           ],
         ),
         actions: [
@@ -150,6 +168,9 @@ class _BaseUserPageState extends State<BaseUserPage> {
                     : widget.role == 'warehouse'
                         ? 3
                         : 4,
+                'user_id': userid.text,
+                'email': email.text,
+                'phone': phone.text,
               });
               Navigator.pop(context);
             },
@@ -164,6 +185,9 @@ class _BaseUserPageState extends State<BaseUserPage> {
     final username = TextEditingController(text: user['username']);
     final name = TextEditingController(text: user['name']);
     final password = TextEditingController();
+    final userid = TextEditingController(text: user['user_id']);
+    final email = TextEditingController(text: user['email']);
+    final phone = TextEditingController(text: user['phone']);
 
     showDialog(
       context: context,
@@ -186,6 +210,18 @@ class _BaseUserPageState extends State<BaseUserPage> {
                 labelText: 'Password (opsional)',
               ),
               obscureText: true,
+            ),
+            TextField(
+              controller: email,
+              decoration: const InputDecoration(labelText: 'Email'),
+            ),
+            TextField(
+              controller: phone,
+              decoration: const InputDecoration(labelText: 'Telepon'),
+            ),
+            TextField(
+              controller: userid,
+              decoration: const InputDecoration(labelText: 'User ID'),
             ),
           ],
         ),

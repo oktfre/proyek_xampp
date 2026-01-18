@@ -27,7 +27,17 @@ class _SupplierFormPageState extends State<SupplierFormPage> {
     }
   }
 
+  void _error(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
   void _save() async {
+    if (_name.text.isEmpty || _phone.text.isEmpty) {
+      _error('Nama dan kontak wajib diisi');
+      return;
+    }
     final model = SupplierModel(
       id: widget.supplier?.id,
       name: _name.text,
@@ -36,9 +46,16 @@ class _SupplierFormPageState extends State<SupplierFormPage> {
       type: _type.text,
       createdAt: DateTime.now(),
     );
-    await SupplierService().addSupplier(model);
-
-    Navigator.pop(context, true);
+    try {
+      if (widget.supplier == null) {
+        await SupplierService().addSupplier(model);
+      } else {
+        await SupplierService().updateSupplier(model);
+      }
+      Navigator.pop(context, model);
+    } catch (e) {
+      _error('Gagal menyimpan supplier');
+    }
   }
 
   @override

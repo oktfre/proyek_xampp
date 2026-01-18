@@ -27,7 +27,20 @@ class _LoginPageState extends State<LoginPage> {
     debugPrint('LOGIN SERVICE => ${context.read<LoginService>()}');
     debugPrint('AUTH SERVICE => ${context.read<AuthService>()}');
     return Scaffold(
-      body: Center(
+        body: Container(
+      width: double.infinity,
+      height: double.infinity,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            Color.fromARGB(255, 69, 121, 184),
+            Color.fromARGB(255, 25, 46, 62),
+          ],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
+      ),
+      child: Center(
         child: SizedBox(
           width: 360,
           child: Card(
@@ -66,7 +79,7 @@ class _LoginPageState extends State<LoginPage> {
           ),
         ),
       ),
-    );
+    ));
   }
 
   Future<void> _login() async {

@@ -4,7 +4,8 @@ class SupplierModel {
   final String phone;
   final String email;
   final String type;
-  final DateTime createdAt;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
 
   SupplierModel({
     this.id,
@@ -12,17 +13,23 @@ class SupplierModel {
     required this.phone,
     required this.email,
     required this.type,
-    required this.createdAt,
+    this.createdAt,
+    this.updatedAt,
   });
 
   factory SupplierModel.fromJson(Map<String, dynamic> json) {
     return SupplierModel(
-      id: json['id'],
-      name: json['name'],
-      phone: json['phone'],
-      email: json['email'],
-      type: json['type'],
-      createdAt: DateTime.parse(json['created_at']),
+      id: json['id'] is int ? json['id'] : int.tryParse(json['id'].toString()),
+      name: json['name'] ?? '',
+      phone: json['phone'] ?? '',
+      email: json['email'] ?? '',
+      type: json['type'] ?? '',
+      createdAt: json['created_at'] != null
+          ? DateTime.tryParse(json['created_at'])
+          : null,
+      updatedAt: json['updated_at'] != null
+          ? DateTime.tryParse(json['updated_at'])
+          : null,
     );
   }
 
@@ -33,7 +40,6 @@ class SupplierModel {
       'phone': phone,
       'email': email,
       'type': type,
-      'created_at': createdAt.toIso8601String(),
     };
   }
 }

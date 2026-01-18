@@ -11,37 +11,43 @@ class SupplierService {
     ),
   );
 
-  /// ================= READ =================
+  /// READ
   Future<List<SupplierModel>> fetchSuppliers() async {
-    final res = await _dio.get('/supplier/index.php');
-
-    if (res.data is! List) {
-      throw Exception('Invalid response');
-    }
-
+    final res = await _dio.get('/suppliers/index.php');
     return (res.data as List).map((e) => SupplierModel.fromJson(e)).toList();
   }
 
-  /// ================= CREATE =================
+  /// CREATE
   Future<void> addSupplier(SupplierModel s) async {
     await _dio.post(
-      '/supplier/store.php',
-      data: s.toJson(),
+      '/suppliers/store.php',
+      data: {
+        'name': s.name,
+        'phone': s.phone,
+        'email': s.email,
+        'type': s.type,
+      },
     );
   }
 
-  /// ================= UPDATE =================
+  /// UPDATE
   Future<void> updateSupplier(SupplierModel s) async {
     await _dio.post(
-      '/supplier/update.php',
-      data: s.toJson(),
+      '/suppliers/update.php',
+      data: {
+        'id': s.id,
+        'name': s.name,
+        'phone': s.phone,
+        'email': s.email,
+        'type': s.type,
+      },
     );
   }
 
-  /// ================= DELETE =================
+  /// DELETE
   Future<void> deleteSupplier(int id) async {
     await _dio.post(
-      '/supplier/delete.php',
+      '/suppliers/delete.php',
       data: {'id': id},
     );
   }

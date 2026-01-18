@@ -13,6 +13,7 @@ class SupplierListPage extends StatefulWidget {
 
 class _SupplierListPageState extends State<SupplierListPage> {
   final _service = SupplierService();
+  final ScrollController _scrollController = ScrollController();
 
   List<SupplierModel> _data = [];
   List<SupplierModel> _filtered = [];
@@ -22,6 +23,12 @@ class _SupplierListPageState extends State<SupplierListPage> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   // ================= LOAD DATA =================
@@ -103,59 +110,70 @@ class _SupplierListPageState extends State<SupplierListPage> {
 
         // ===== LIST =====
         Expanded(
-          child: _filtered.isEmpty
-              ? const Center(child: Text('Data supplier kosong'))
-              : ListView.builder(
-                  itemCount: _filtered.length,
-                  itemBuilder: (_, i) {
-                    final s = _filtered[i];
-                    return ListTile(
-                      leading: const Icon(Icons.store),
-                      title: Text(s.name),
-                      subtitle: Text('${s.type} • ${s.phone}'),
-                      trailing: PopupMenuButton(
-                        itemBuilder: (_) => const [
-                          PopupMenuItem(value: 'edit', child: Text('Edit')),
-                          PopupMenuItem(value: 'delete', child: Text('Hapus')),
-                        ],
-                        onSelected: (v) async {
-                          if (v == 'edit') {
-                            final res = await Navigator.push<SupplierModel>(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => SupplierFormPage(supplier: s),
-                              ),
-                            );
+            child: _filtered.isEmpty
+                ? const Center(child: Text('Data supplier kosong'))
+                : Scrollbar(
+                    controller: _scrollController,
+                    thumbVisibility: true,
+                    trackVisibility: true,
+                    thickness: 6,
+                    radius: const Radius.circular(10),
+                    child: ListView.builder(
+                      controller: _scrollController,
+                      itemCount: _filtered.length,
+                      itemBuilder: (_, i) {
+                        final s = _filtered[i];
+                        return ListTile(
+                          leading: const Icon(Icons.store),
+                          title: Text(s.name),
+                          subtitle: Text('${s.type} • ${s.phone}'),
+                          trailing: PopupMenuButton(
+                            itemBuilder: (_) => const [
+                              PopupMenuItem(value: 'edit', child: Text('Edit')),
+                              PopupMenuItem(
+                                  value: 'delete', child: Text('Hapus')),
+                            ],
+                            onSelected: (v) async {
+                              if (v == 'edit') {
+                                final res = await Navigator.push<SupplierModel>(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        SupplierFormPage(supplier: s),
+                                  ),
+                                );
 
-                            if (res != null) {
-                              try {
-                                await _service.updateSupplier(res);
-                                _snack('Supplier berhasil diperbarui');
-                                _load(); // refresh otomatis
-                              } catch (e) {
-                                _snack('Gagal update supplier', error: true);
+                                if (res != null) {
+                                  try {
+                                    await _service.updateSupplier(res);
+                                    _snack('Supplier berhasil diperbarui');
+                                    _load(); // refresh otomatis
+                                  } catch (e) {
+                                    _snack('Gagal update supplier',
+                                        error: true);
+                                  }
+                                }
                               }
-                            }
-                          }
 
-                          if (v == 'delete') {
-                            final ok = await _confirmDelete(context);
-                            if (!ok) return;
+                              if (v == 'delete') {
+                                final ok = await _confirmDelete(context);
+                                if (!ok) return;
 
-                            try {
-                              await _service.deleteSupplier(s.id!);
-                              _snack('Supplier berhasil dihapus');
-                              _load(); // refresh otomatis
-                            } catch (e) {
-                              _snack('Gagal menghapus supplier', error: true);
-                            }
-                          }
-                        },
-                      ),
-                    );
-                  },
-                ),
-        ),
+                                try {
+                                  await _service.deleteSupplier(s.id!);
+                                  _snack('Supplier berhasil dihapus');
+                                  _load(); // refresh otomatis
+                                } catch (e) {
+                                  _snack('Gagal menghapus supplier',
+                                      error: true);
+                                }
+                              }
+                            },
+                          ),
+                        );
+                      },
+                    ),
+                  )),
       ],
     );
   }
